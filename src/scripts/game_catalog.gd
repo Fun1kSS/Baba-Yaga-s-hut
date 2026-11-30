@@ -37,22 +37,22 @@ const GUESTS := {
 	"g2": {
 		"name": "Илья М.",
 		"texture": preload("res://art/Илья М..png"),
-		"bbox": Rect2(10, 15, 609, 646),
+		"bbox": Rect2(585, 159, 609, 646),
 	},
 	"g3": {
 		"name": "Иван Д.",
 		"texture": preload("res://art/Иван Д..png"),
-		"bbox": Rect2(732, 4, 344, 529),
+		"bbox": Rect2(732, 4, 343, 528),
 	},
 	"g4": {
 		"name": "Емеля Щ.",
 		"texture": preload("res://art/Емеля Щ..png"),
-		"bbox": Rect2(505, 499, 344, 576),
+		"bbox": Rect2(505, 499, 343, 576),
 	},
 	"g5": {
 		"name": "Алёнушка С.",
 		"texture": preload("res://art/Аленушка С..png"),
-		"bbox": Rect2(901, 564, 227, 503),
+		"bbox": Rect2(901, 565, 227, 502),
 	},
 }
 

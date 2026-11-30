@@ -5,7 +5,8 @@ signal finished(tool_id: String)
 
 const PESTLE := preload("res://art/pestle.png")
 const LAYER_DRAW := preload("res://scripts/brew_mini_draw.gd")
-const FLAME_LOCAL := Vector2(4.57, -86.68)
+const FLAME_LOCAL := Vector2(4.71, -83.34)
+const PESTLE_SCALE := 210.0 / 216.0
 const FLAME_RADIUS := 46.0
 const BAR_HEAT := Vector2(78, -26)
 const BAR_READY := Vector2(78, 36)
@@ -48,7 +49,7 @@ func _ready() -> void:
 	_pestle = Sprite2D.new()
 	_pestle.z_index = 2
 	_pestle.texture = PESTLE
-	_pestle.scale = Vector2(0.5, 0.5)
+	_pestle.scale = Vector2(PESTLE_SCALE, PESTLE_SCALE)
 	add_child(_pestle)
 	_cue_label = _make_label(28)
 	set_process(false)

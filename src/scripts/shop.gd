@@ -46,6 +46,23 @@ const KASHCHEI_TEX := preload("res://art/Кащей.png")
 const INTRO_TEX := preload("res://art/начальная заставка.png")
 const BAD_ENDING_TEX := preload("res://art/плохая концовка.png")
 const GOOD_ENDING_TEX := preload("res://art/хорошая концовка.png")
+const RAVEN_TEX := preload("res://art/Ворон.png")
+const RAVEN_PRESSED := preload("res://art/Ворон нажат.png")
+const POT_BUBBLE := preload("res://art/Котел с пузыр.png")
+const MUSIC_ON := preload("res://art/music/on.png")
+const MUSIC_ON_PRESSED := preload("res://art/music/on_pressed.png")
+const MUSIC_OFF := preload("res://art/music/off.png")
+const MUSIC_OFF_PRESSED := preload("res://art/music/off_pressed.png")
+const SURE_TEX := preload("res://art/ui/sure.png")
+const YES_TEX := preload("res://art/ui/yes.png")
+const YES_PRESSED := preload("res://art/ui/yes_pressed.png")
+const NO_TEX := preload("res://art/ui/no.png")
+const NO_PRESSED := preload("res://art/ui/no_pressed.png")
+const GIVE_TEX := preload("res://art/ui/give.png")
+const GIVE_PRESSED := preload("res://art/ui/give_pressed.png")
+const CONTINUE_TEX := preload("res://art/menu/continue.png")
+const CONTINUE_PRESSED := preload("res://art/menu/continue_pressed.png")
+const PropScene := preload("res://prop_button.tscn")
 const KASHCHEI_LINES: PackedStringArray = [
 	"День окончился, я пришел за своей долей.",
 	"Итак, я пришел за деньгами.",
@@ -117,6 +134,11 @@ var _mini_tool := ""
 var _mini_hint := false
 var _raven_image: Image
 var _hover_label: Label
+var _music_button: PropButton
+var _music_on := true
+var _raven_down := false
+var _pot_base := Vector2.ZERO
+var _pot_normal_tex: Texture2D
 var _last_raven_tip := -1
 var _last_praise := -1
 var _last_kashchei := -1
@@ -171,6 +193,10 @@ func _ready() -> void:
 	_setup_raven()
 	_setup_cinema()
 	_setup_hover()
+	_setup_music()
+	_setup_confirm()
+	_setup_give()
+	_setup_good_continue()
 	_raise_recipe_book()
 	_set_tools_enabled(false)
 	$Exit.enabled = true
@@ -297,6 +323,8 @@ func _open_menu() -> void:
 	money_label.visible = false
 	errors_label.visible = false
 	$Exit.visible = false
+	if _music_button:
+		_music_button.visible = false
 	$Menu.visible = true
 
 
@@ -311,6 +339,7 @@ func _enter_shop() -> void:
 	money_label.visible = true
 	errors_label.visible = true
 	$Exit.visible = true
+	_music_button.visible = true
 
 
 func _on_menu_quit() -> void:
@@ -480,9 +509,14 @@ func _pour_into_cauldron() -> void:
 func _shake_cauldron() -> void:
 	var sprite: Sprite2D = $Props/Cauldron/Sprite2D
 	_stop_pot_shake()
-	_pot_home = sprite.position
+	_pot_base = sprite.position
+	_pot_normal_tex = sprite.texture
+	sprite.texture = POT_BUBBLE
+	var shift := (POT_BUBBLE.get_height() - _pot_normal_tex.get_height()) * 0.5 * absf(sprite.scale.y)
+	_pot_home = _pot_base + Vector2(0.0, -shift)
+	sprite.position = _pot_home
 	_pot_shaking = true
-	var amp := sprite.texture.get_height() * absf(sprite.scale.y) * 0.05
+	var amp := _pot_normal_tex.get_height() * absf(sprite.scale.y) * 0.05
 	_pot_shake = create_tween()
 	_pot_shake.tween_method(_pot_offset.bind(sprite, amp), 0.0, 4.5, 4.5)
 	_pot_shake.finished.connect(_on_pot_shake_finished)
@@ -493,6 +527,7 @@ func _pot_offset(time: float, sprite: Sprite2D, amp: float) -> void:
 	if not _pot_shaking or not is_instance_valid(sprite):
 		return
 	var omega := (1.0 / 0.5) / 0.05
+	sprite.texture = POT_BUBBLE
 	sprite.position = _pot_home + Vector2(sin(time * omega), cos(time * omega)) * amp
 
 
@@ -513,7 +548,10 @@ func _stop_pot_shake() -> void:
 	_pot_shake = null
 	_pot_shaking = false
 	if was and is_node_ready():
-		($Props/Cauldron/Sprite2D as Sprite2D).position = _pot_home
+		var sprite := $Props/Cauldron/Sprite2D as Sprite2D
+		sprite.position = _pot_base
+		if _pot_normal_tex:
+			sprite.texture = _pot_normal_tex
 	if running and is_instance_valid(running):
 		running.kill()
 	if _pot_sound:
@@ -629,7 +667,7 @@ func _resolve_day() -> void:
 		_update_money()
 		if story and day == STORY_DAYS:
 			phase = Phase.OVER
-			_play_cinema("good", _show_good_day)
+			_play_cinema("good", _enter_free_mode)
 		else:
 			_show_good_day()
 	elif story:
@@ -644,9 +682,13 @@ func _resolve_day() -> void:
 
 func _show_good_day() -> void:
 	phase = Phase.CLEAR
-	_last_praise = _next_line(DAY_PRAISE, _last_praise)
-	$GoodDay/Praise.text = "Ворон:\n%s" % DAY_PRAISE[_last_praise]
+	$GoodDay/Praise.visible = false
 	good_day.visible = true
+
+
+func _enter_free_mode() -> void:
+	day += 1
+	_show_title()
 
 
 func _return_to_menu() -> void:
@@ -1053,7 +1095,10 @@ func _setup_raven() -> void:
 
 
 func _on_raven_input(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed):
+	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if not event.pressed:
+		_release_raven()
 		return
 	var local := (event as InputEventMouseButton).position
 	var hit := $Props/Raven/Hit as Control
@@ -1064,7 +1109,21 @@ func _on_raven_input(event: InputEvent) -> void:
 		return
 	if _raven_image.get_pixel(x, y).a <= 0.08:
 		return
+	_raven_down = true
+	($Props/Raven as Sprite2D).texture = RAVEN_PRESSED
 	_speak_raven()
+
+
+func _input(event: InputEvent) -> void:
+	if _raven_down and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		_release_raven()
+
+
+func _release_raven() -> void:
+	if not _raven_down:
+		return
+	_raven_down = false
+	($Props/Raven as Sprite2D).texture = RAVEN_TEX
 
 
 func _speak_raven() -> void:
@@ -1246,6 +1305,89 @@ func _process(_delta: float) -> void:
 	if carry.visible:
 		carry.global_position = get_global_mouse_position() + Vector2(56, 48)
 	_update_hover()
+
+
+func _setup_music() -> void:
+	_music_button = PropScene.instantiate()
+	_music_button.name = "Music"
+	_music_button.position = Vector2(400.5, 186.5)
+	_music_button.z_index = 35
+	_music_button.hitbox = Rect2(0, 0, 108, 108)
+	_music_button.solid = true
+	_music_button.pressed_texture = MUSIC_ON_PRESSED
+	var sprite := _music_button.get_node("Sprite2D") as Sprite2D
+	sprite.position = Vector2.ZERO
+	sprite.texture = MUSIC_ON
+	_music_button.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_music_button)
+	_music_button.clicked.connect(_on_music)
+	_music_button.enabled = true
+	_music_button.visible = false
+
+
+func _on_music() -> void:
+	_music_on = not _music_on
+	if _music_on:
+		_music.play()
+		_music_button.set_frames(MUSIC_ON, MUSIC_ON_PRESSED)
+	else:
+		_music.stop()
+		_music_button.set_frames(MUSIC_OFF, MUSIC_OFF_PRESSED)
+
+
+func _setup_confirm() -> void:
+	$ExitConfirm/Window.visible = false
+	var board := Sprite2D.new()
+	board.texture = SURE_TEX
+	board.position = Vector2(960, 540)
+	board.z_index = 1
+	$ExitConfirm.add_child(board)
+	_add_choice($ExitConfirm, YES_TEX, YES_PRESSED, Rect2(835, 385, 249, 79), _on_exit_yes)
+	_add_choice($ExitConfirm, NO_TEX, NO_PRESSED, Rect2(836, 502, 249, 79), _on_exit_no)
+
+
+func _add_choice(parent: Node, normal: Texture2D, pressed: Texture2D, rect: Rect2, action: Callable) -> void:
+	var button := TextureButton.new()
+	button.texture_normal = normal
+	button.texture_pressed = pressed
+	button.ignore_texture_size = true
+	button.stretch_mode = TextureButton.STRETCH_SCALE
+	button.position = rect.position
+	button.size = rect.size
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.z_index = 2
+	button.pressed.connect(action)
+	parent.add_child(button)
+
+
+func _setup_give() -> void:
+	give_potion.text = ""
+	give_potion.offset_left = 567.5
+	give_potion.offset_top = 560.5
+	give_potion.offset_right = 982.5
+	give_potion.offset_bottom = 641.5
+	var normal := StyleBoxTexture.new()
+	normal.texture = GIVE_TEX
+	var pressed := StyleBoxTexture.new()
+	pressed.texture = GIVE_PRESSED
+	give_potion.add_theme_stylebox_override("normal", normal)
+	give_potion.add_theme_stylebox_override("hover", normal)
+	give_potion.add_theme_stylebox_override("pressed", pressed)
+	give_potion.add_theme_stylebox_override("focus", normal)
+
+
+func _setup_good_continue() -> void:
+	$GoodDay/Praise.visible = false
+	$GoodDay/Catcher.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_add_choice(good_day, CONTINUE_TEX, CONTINUE_PRESSED, Rect2(835.5, 640, 249, 79), _on_good_continue)
+
+
+func _on_good_continue() -> void:
+	if phase != Phase.CLEAR:
+		return
+	good_day.visible = false
+	day += 1
+	_show_title()
 
 
 func _setup_hover() -> void:

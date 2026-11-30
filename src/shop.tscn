@@ -29,8 +29,8 @@
 [ext_resource type="Texture2D" uid="uid://dcbabtweeobqo" path="res://art/Вопрос.png" id="27_help"]
 [ext_resource type="Texture2D" uid="uid://r6fxfvj1nldu" path="res://art/Вопрос нажат.png" id="28_help_p"]
 [ext_resource type="Texture2D" uid="uid://ogwxxg7bdluf" path="res://art/Меню.png" id="29_menu"]
-[ext_resource type="Texture2D" uid="uid://dvhqupetxixv4" path="res://art/menu/continue.png" id="30_go"]
-[ext_resource type="Texture2D" uid="uid://b4l2xxvr3q6fw" path="res://art/menu/continue_pressed.png" id="31_go_p"]
+[ext_resource type="Texture2D" uid="uid://blxxjsqcji0" path="res://art/menu/start.png" id="30_go"]
+[ext_resource type="Texture2D" uid="uid://2p1a0g38ckfs" path="res://art/menu/start_pressed.png" id="31_go_p"]
 [ext_resource type="Texture2D" uid="uid://b1xoaxbkv7gu2" path="res://art/menu/quit.png" id="32_quit"]
 [ext_resource type="Texture2D" uid="uid://ctebvvgmem6sj" path="res://art/menu/quit_pressed.png" id="33_quit_p"]
 
@@ -118,11 +118,12 @@ offset_right = 71.5
 offset_bottom = 92.0
 
 [node name="Book" parent="Props" unique_id=581106069 instance=ExtResource("2_prop")]
-hitbox = Rect2(0, 0, 550, 337)
+hitbox = Rect2(0, 0, 560, 350)
 pressed_texture = ExtResource("8_book_p")
 
 [node name="Sprite2D" parent="Props/Book" index="0"]
 position = Vector2(797, 878)
+scale = Vector2(0.98214287, 0.9628571)
 texture = ExtResource("7_book")
 
 [node name="Hit" parent="Props/Book/Sprite2D" index="0"]
@@ -130,12 +131,12 @@ layout_mode = 3
 anchors_preset = 0
 
 [node name="Mortar" parent="Props" unique_id=24236123 instance=ExtResource("2_prop")]
-hitbox = Rect2(0, 0, 156, 317)
+hitbox = Rect2(0, 0, 170, 330)
 pressed_texture = ExtResource("10_mortar_p")
 
 [node name="Sprite2D" parent="Props/Mortar" index="0"]
 position = Vector2(1258.9999, 840)
-scale = Vector2(1.1923077, 1.1923077)
+scale = Vector2(1.0941176, 1.1453377)
 texture = ExtResource("9_mortar")
 
 [node name="Hit" parent="Props/Mortar/Sprite2D" index="0"]
@@ -143,12 +144,12 @@ layout_mode = 3
 anchors_preset = 0
 
 [node name="Candle" parent="Props" unique_id=1819825215 instance=ExtResource("2_prop")]
-hitbox = Rect2(0, 0, 82, 230)
+hitbox = Rect2(0, 0, 90, 250)
 pressed_texture = ExtResource("12_candle_p")
 
 [node name="Sprite2D" parent="Props/Candle" index="0"]
 position = Vector2(1479, 851)
-scale = Vector2(1.1707317, 1.1707317)
+scale = Vector2(1.0666667, 1.0770732)
 texture = ExtResource("11_candle")
 
 [node name="Hit" parent="Props/Candle/Sprite2D" index="0"]
@@ -160,12 +161,12 @@ offset_right = 41.0
 offset_bottom = 115.0
 
 [node name="Cauldron" parent="Props" unique_id=299125380 instance=ExtResource("2_prop")]
-hitbox = Rect2(0, 0, 293, 367)
+hitbox = Rect2(0, 0, 300, 380)
 pressed_texture = ExtResource("14_pot_p")
 
 [node name="Sprite2D" parent="Props/Cauldron" index="0"]
 position = Vector2(1715.0001, 842.00006)
-scale = Vector2(1.1143345, 1.1143345)
+scale = Vector2(1.0883334, 1.0762125)
 texture = ExtResource("13_pot")
 
 [node name="Hit" parent="Props/Cauldron/Sprite2D" index="0"]

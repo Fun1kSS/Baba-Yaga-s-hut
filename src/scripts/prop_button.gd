@@ -65,6 +65,13 @@ func _apply_enabled() -> void:
 			_restore()
 
 
+func set_frames(normal: Texture2D, pressed: Texture2D) -> void:
+	_normal = normal
+	pressed_texture = pressed
+	if not _holding and not _flashing and normal:
+		sprite.texture = normal
+
+
 func _restore() -> void:
 	if _normal:
 		sprite.texture = _normal
